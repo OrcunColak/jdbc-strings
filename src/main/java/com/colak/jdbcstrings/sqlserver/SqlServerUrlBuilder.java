@@ -12,10 +12,13 @@ import java.util.StringJoiner;
 @Accessors(chain = true)
 @RequiredArgsConstructor
 public class SqlServerUrlBuilder {
-
     private final String server;
     private final String database;
 
+    // Optional values
+    Integer port;
+
+    // Default values
     private boolean encrypt = false;
     private boolean trustServerCertificate = true;
 
@@ -28,7 +31,7 @@ public class SqlServerUrlBuilder {
 
     public String buildUrl() {
         StringBuilder url = new StringBuilder("jdbc:sqlserver://")
-                .append(server).append(";")
+                .append(server).append(getPort()).append(";")
                 .append("databaseName=").append(database).append(";")
                 .append("encrypt=").append(encrypt).append(";")
                 .append("trustServerCertificate=").append(trustServerCertificate).append(";");
@@ -41,5 +44,13 @@ public class SqlServerUrlBuilder {
         }
 
         return url.toString();
+    }
+
+    private String getPort() {
+        if(port != null) {
+            return ":" + port;
+        } else  {
+            return "";
+        }
     }
 }
