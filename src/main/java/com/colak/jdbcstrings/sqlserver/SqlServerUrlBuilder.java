@@ -12,16 +12,18 @@ import java.util.StringJoiner;
 @Accessors(chain = true)
 @RequiredArgsConstructor
 public class SqlServerUrlBuilder {
+    // Required
     private final String server;
     private final String database;
 
-    // Optional values
+    // Optional
     Integer port;
 
-    // Default values
+    // Defaults
     private boolean encrypt = false;
     private boolean trustServerCertificate = true;
 
+    // Additional parameters (order preserved)
     private final Map<String, Object> additionalParams = new LinkedHashMap<>();
 
     public SqlServerUrlBuilder addParam(String key, Object value) {
@@ -31,26 +33,32 @@ public class SqlServerUrlBuilder {
 
     public String buildUrl() {
         StringBuilder url = new StringBuilder("jdbc:sqlserver://")
-                .append(server).append(getPort()).append(";")
+                .append(server)
+                .append(formatPort())
+                .append(";")
                 .append("databaseName=").append(database).append(";")
                 .append("encrypt=").append(encrypt).append(";")
                 .append("trustServerCertificate=").append(trustServerCertificate).append(";");
 
-        StringJoiner joiner = new StringJoiner(";");
-        additionalParams.forEach((key, value) -> joiner.add(key + "=" + value));
-
-        if (!additionalParams.isEmpty()) {
-            url.append(joiner).append(";");
-        }
+        appendAdditionalParams(url);
 
         return url.toString();
     }
 
-    private String getPort() {
-        if(port != null) {
-            return ":" + port;
-        } else  {
-            return "";
+    private String formatPort() {
+        return port == null ? "" : ":" + port;
+    }
+
+    private void appendAdditionalParams(StringBuilder url) {
+        if (additionalParams.isEmpty()) {
+            return;
         }
+
+        StringJoiner joiner = new StringJoiner(";");
+        additionalParams.forEach((key, value) ->
+                joiner.add(key + "=" + value)
+        );
+
+        url.append(joiner).append(";");
     }
 }
