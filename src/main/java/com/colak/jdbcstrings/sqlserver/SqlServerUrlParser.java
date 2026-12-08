@@ -9,7 +9,8 @@ public class SqlServerUrlParser {
     private static final String HOST_LITERAL = "host";
     private static final String PORT_LITERAL = "port";
     private static final String DATABASE_NAME_LITERAL = "databaseName";
-    private static final String SCHEMA_NAME_LITERAL = "currentSchema";
+    private static final String ENCRYPTED = "encrypted";
+    private static final String TRUST_SERVER_CERTIFICATE = "trustServerCertificate";
 
     private final Map<String, String> parsedValues = new HashMap<>();
 
@@ -25,8 +26,12 @@ public class SqlServerUrlParser {
         return parsedValues.get(DATABASE_NAME_LITERAL);
     }
 
-    public String getSchemaName() {
-        return parsedValues.get(SCHEMA_NAME_LITERAL);
+    public String getEncrypted() {
+        return parsedValues.get(ENCRYPTED);
+    }
+
+    public String getTrustServerCertificate() {
+        return parsedValues.get(TRUST_SERVER_CERTIFICATE);
     }
 
     public void parseUrl(String url) {
@@ -68,7 +73,8 @@ public class SqlServerUrlParser {
             String value = keyValue[1].trim();
             switch (key) {
                 case DATABASE_NAME_LITERAL -> parsedValues.put(DATABASE_NAME_LITERAL, value);
-                case SCHEMA_NAME_LITERAL -> parsedValues.put(SCHEMA_NAME_LITERAL, value);
+                case ENCRYPTED -> parsedValues.put(ENCRYPTED, value);
+                case TRUST_SERVER_CERTIFICATE -> parsedValues.put(TRUST_SERVER_CERTIFICATE, value);
             }
         }
     }
